@@ -1,0 +1,21 @@
+#### `sfms-docs/CONTRIBUTING.md` (Appended Section)
+Updating the Day 1 Contribution Guide to clearly document the automated CI/CD gates that protect the `main` and `staging` branches.
+
+```markdown
+## Continuous Integration (CI) Pipeline Gates
+As of Day 2, all Pull Requests targeting `main` or `staging` are strictly governed by automated GitHub Actions workflows (CICD-PR-001). **Your PR will be blocked from merging if any of the following checks fail.**
+
+### Backend Gates (Java/Spring Boot)
+1. **Compilation Check:** Code must compile cleanly via Maven.
+2. **Formatting (Spotless):** Run `mvn spotless:apply` locally before pushing. The pipeline runs `spotless:check` and will fail if code is improperly formatted.
+3. **Linting (Checkstyle):** Enforces naming conventions and complexity rules via `checkstyle.xml`.
+4. **Unit Tests:** `mvn test` must execute 100% green. 
+5. **Vulnerability Scan:** Dependency checks run via OWASP. *(Note: Currently set to Warn-Only, but will become blocking in future sprints).*
+
+### Frontend Gates (Angular)
+1. **Dependency Install:** `npm ci` must succeed (ensure your `package-lock.json` is committed and synced).
+2. **Linting (ESLint):** Run `npm run lint` locally before pushing.
+3. **Headless Tests:** Jasmine/Karma tests execute via ChromeHeadless.
+4. **Production Build:** The pipeline validates that the app can be compiled with Ahead-of-Time (AOT) compilation and production optimizations enabled.
+
+**Important:** Do not force-push to bypass status checks. If a test is flaky, fix the test.
