@@ -129,3 +129,68 @@ erDiagram
     
     contributors ||--o{ contribution_obligations : "owes (Restrict Delete)"
     payment_cycles ||--o{ contribution_obligations : "contains (Restrict Delete)"
+
+
+# SFMS Entity-Relationship Diagram (ERD)
+
+This ERD represents the physical database schema for the SFMS application.
+
+## Current Schema Topology (Day 7)
+
+```mermaid
+erDiagram
+    users {
+        UUID id PK
+        VARCHAR google_subject_id UK
+        VARCHAR email UK
+        VARCHAR display_name
+        VARCHAR status "DEFAULT 'PENDING_ROLE_ASSIGNMENT'"
+        TIMESTAMPTZ created_at
+        TIMESTAMPTZ updated_at
+    }
+
+    contributors {
+        UUID id PK
+        UUID user_id FK "UK"
+        DATE join_date
+        VARCHAR status
+    }
+
+    payment_cycles {
+        UUID id PK
+        VARCHAR cycle_label
+        DATE start_date
+        DATE end_date "UK with start_date"
+    }
+
+    documents {
+        UUID id PK
+        VARCHAR document_type
+        VARCHAR reference_entity_type
+        VARCHAR reference_entity_id "Polymorphic Link"
+        VARCHAR storage_key "UK"
+        UUID uploaded_by FK
+        TIMESTAMPTZ uploaded_at
+    }
+
+    payments {
+        UUID id PK
+        UUID contributor_id FK
+        UUID payment_cycle_id FK
+        NUMERIC amount
+        DATE transaction_date
+        VARCHAR transaction_id
+        UUID screenshot_document_id FK
+        VARCHAR status "DEFAULT 'PENDING_VERIFICATION'"
+        TIMESTAMPTZ created_at
+    }
+
+    %% Core Relationships
+    users ||--o| contributors : "1:1 profile"
+    users ||--o{ documents : "uploads (Restrict Delete)"
+    
+    contributors ||--o{ payments : "submits (Restrict Delete)"
+    payment_cycles ||--o{ payments : "contains (Restrict Delete)"
+    
+    %% Document linkages
+    documents ||--o| payments : "validates (via screenshot_id FK)"

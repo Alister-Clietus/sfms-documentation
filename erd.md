@@ -51,3 +51,5 @@ If your Pull Request introduces a new Flyway migration script (e.g., `V4__...sql
 4. An update to `docs/database/erd.md` mapping your new table into the Mermaid diagram. 
 
 **PRs modifying the database without updating the living ERD will be rejected.**
+
+
